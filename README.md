@@ -1,30 +1,43 @@
+<div align="center">
+
 # NetInspector
 
-NetInspector is a local-first network diagnostics and monitoring application for administrators, students and defensive security work. It reads operating-system interface data, runs bounded ping and DNS checks, inspects the default route, graphs real interface counters, stores optional local history, and exports reports. It does not configure network devices or send telemetry.
+**Diagnóstico de red local, claro y bajo tu control.**
 
-## Features
+[![CI](https://github.com/enzodejorge10/NetInspector/actions/workflows/ci.yml/badge.svg)](https://github.com/enzodejorge10/NetInspector/actions/workflows/ci.yml)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-1677FF?logo=python&logoColor=white)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-00B894.svg)](LICENSE)
 
-- Dark Qt desktop UI with dashboard, interfaces, connectivity, DNS, gateway, live traffic monitor, diagnostics, reports and settings.
-- Interface data from psutil; actual ping utility with fixed argument lists and timeouts; DNS through dnspython.
-- Local SQLite preferences and check history; JSON, CSV and HTML reports with IP/MAC anonymization.
-- CLI for interfaces, ping, DNS, gateway and diagnostics.
-- Linux and Windows build workflows. Windows binaries must be built and smoke-tested on Windows.
+</div>
 
-## Screenshots
+NetInspector es una aplicación de escritorio y CLI para consultar interfaces, comprobar conectividad, analizar DNS, observar tráfico real y exportar informes. Funciona localmente y no cambia la configuración de red ni envía telemetría.
 
-These are captures of the running GUI. Live network values vary by machine and are not filled with sample data.
+## Capturas
 
-![Connectivity tests](docs/screenshots/connectivity.png)
+Las capturas muestran la aplicación en ejecución; los valores de red dependen del equipo.
 
-![DNS analyzer](docs/screenshots/dns-analyzer.png)
+<table>
+  <tr>
+    <td><img src="docs/screenshots/connectivity.png" alt="Pruebas de conectividad"><br><sub>Conectividad</sub></td>
+    <td><img src="docs/screenshots/dns-analyzer.png" alt="Analizador DNS"><br><sub>Analizador DNS</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/reports.png" alt="Exportación de informes"><br><sub>Informes</sub></td>
+    <td><img src="docs/screenshots/settings.png" alt="Ajustes de NetInspector"><br><sub>Ajustes</sub></td>
+  </tr>
+</table>
 
-![Reports](docs/screenshots/reports.png)
+## Funciones
 
-![Settings](docs/screenshots/settings.png)
+- Interfaz oscura Qt con dashboard, interfaces, conectividad, DNS, gateway, monitor en vivo, diagnóstico, informes y ajustes.
+- Datos de interfaces y tráfico obtenidos del sistema; ping con argumentos fijos y tiempo límite; consultas mediante dnspython.
+- Preferencias e historial SQLite opcionales; exportación JSON, CSV y HTML con anonimización de IP y MAC.
+- CLI para interfaces, ping, DNS, gateway e informe de diagnóstico.
+- CI multiplataforma y creación de artefactos portables para Windows mediante GitHub Actions.
 
-## Requirements
+## Requisitos
 
-Python 3.10+ (Python 3.12 recommended), Linux or Windows 10/11 x64. Linux ping requires the system `ping` utility. GUI uses PySide6; installation uses an isolated virtual environment.
+Python 3.10 o superior (3.12 recomendado), Ubuntu/Linux o Windows 10/11 de 64 bits. Se requiere el ejecutable `ping` del sistema para las pruebas ICMP. La GUI usa PySide6.
 
 ## Linux
 
@@ -34,15 +47,29 @@ Python 3.10+ (Python 3.12 recommended), Linux or Windows 10/11 x64. Linux ping r
 ./run-cli.sh --interfaces
 ```
 
-Build a native Linux executable with `./build_linux.sh`. PyInstaller bundles the current platform only; build each target on its native OS. No administrator privileges are required for normal use.
+Para crear una distribución Linux nativa:
+
+```bash
+./build_linux.sh
+```
+
+PyInstaller compila para el sistema operativo donde se ejecuta. No hacen falta privilegios de administrador para el uso normal.
 
 ## Windows
 
-Install Python 3.12 x64, then run `build_windows.bat` from a Developer Command Prompt. It runs tests and builds `dist/NetInspector.exe`, an onedir portable folder, and `NetInspector-Portable.zip`. Open `installer.iss` with Inno Setup to create `dist/NetInspector-Setup.exe`. To build without local Windows, push to GitHub and download the Windows artifact from Actions. The CI artifact is not a release and does not publish automatically.
+En Windows 10/11 x64, instala Python 3.12 y ejecuta `build_windows.bat` desde una terminal. Genera `dist/NetInspector.exe`, la carpeta portable y `NetInspector-Portable.zip`; si Inno Setup está instalado, también crea `dist/NetInspector-Setup.exe`.
 
-Run from source with `py -3.12 -m venv .venv`, `.venv\\Scripts\\activate`, `pip install -e .`, then `netinspector-gui` or `netinspector --interfaces`.
+Para compilar sin Windows local, abre **Actions → CI and Windows build** en GitHub y descarga el artefacto `NetInspector-Windows-…` cuando el workflow finalice correctamente. El workflow entrega los binarios como artefacto de CI; no publica una release. No se debe considerar validado el ejecutable hasta abrirlo y probar las funciones principales en Windows.
 
-On Ubuntu, `./build_windows_wine.sh` can attempt a Windows bundle using Wine and downloads a Windows Python runtime plus dependencies. This route depends on Internet access and Wine, and the resulting executable still needs a native Windows smoke test before distribution. Prefer `build_windows.bat` or the Windows Actions artifact when native validation is required.
+Para ejecutar desde el código fuente:
+
+```powershell
+py -3.12 -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -e .
+netinspector-gui
+netinspector --interfaces
+```
 
 ## CLI
 
@@ -52,21 +79,20 @@ netinspector --ping 1.1.1.1 --count 4
 netinspector --dns example.com --type A
 netinspector --dns 1.1.1.1 --type PTR
 netinspector --gateway
-netinspector --diagnostics
 netinspector --diagnostics --report report.json
 ```
 
-CLI output is JSON for easy automation. Non-success checks return exit code 2; validation and execution errors also return 2.
+La CLI imprime JSON. Los chequeos sin éxito y los errores de entrada devuelven un código distinto de cero.
 
-## Privacy and limitations
+## Privacidad y alcance
 
-All checks run locally. Diagnostics use public resolver target `example.com` and ICMP target `1.1.1.1`, which can be blocked by networks; a failed check is only an indication. Gateway reachability currently probes TCP port 53 and may fail even when the router is reachable. The system DNS resolver list is not reliably exposed cross-platform, so dashboard resolver info is limited to the local resolver lookup and may not list configured upstream servers. Live monitoring uses actual OS counters. No report is sent anywhere.
+Los chequeos se ejecutan localmente. El diagnóstico consulta destinos públicos (incluidos `1.1.1.1` y `example.com`), que pueden estar bloqueados por la red; un fallo es un indicio, no una prueba concluyente. La comprobación de gateway puede depender de que el router responda en el puerto consultado. El sistema no expone de forma uniforme los servidores DNS ascendentes en todas las plataformas. Los informes se guardan únicamente en la ubicación elegida por el usuario.
 
-## Development
+## Desarrollo
 
 ```bash
-pip install -e '.[dev]'
-pytest -q
+python -m pip install -e '.[dev]'
+python -m pytest -q
 ```
 
-See [SECURITY.md](SECURITY.md), [CONTRIBUTING.md](CONTRIBUTING.md), and [CHANGELOG.md](CHANGELOG.md). License: MIT.
+Consulta [SECURITY.md](SECURITY.md), [CONTRIBUTING.md](CONTRIBUTING.md) y [CHANGELOG.md](CHANGELOG.md). Licencia: [MIT](LICENSE).
