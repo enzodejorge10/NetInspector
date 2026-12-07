@@ -14,9 +14,8 @@ def test_ip_and_domain_validation():
         else: raise AssertionError(value)
 
 def test_dns_validation_error():
-    try: dns.query('bad host','A')
-    except ValueError: pass
-    else: raise AssertionError('invalid domain accepted')
+    result=dns.query('bad host','A')
+    assert result['error'] and result['answers']==[]
 
 def test_speed_calculation():
     assert monitor.speed_mbps(125000)==1
@@ -28,7 +27,8 @@ def test_ping_statistics_with_mock(monkeypatch):
         returncode=0
     monkeypatch.setattr(connectivity.subprocess,'run',lambda *a,**k:P())
     r=connectivity.ping('example.com',3)
-    assert (r['sent'],r['received'],r['lost'],r['loss_percent'])==(3,2,1,100/3)
+    assert (r['sent'],r['received'],r['lost'])==(3,2,1)
+    assert abs(r['loss_percent']-100/3)<1e-9
     assert r['min_ms']==10.2 and r['max_ms']==20
 
 def test_report_formats(tmp_path):
@@ -44,7 +44,7 @@ def test_settings_persist(tmp_path):
     db2=Store(tmp_path/'prefs.sqlite3'); assert db2.get('interval')==1500; assert db2.history()[0]['payload']=={'ok':True}
 
 def test_dns_query_catches_resolver_error(monkeypatch):
-    import dns.resolver
-    def nope(*a,**k): raise dns.resolver.NoAnswer
-    monkeypatch.setattr(dns.resolver.Resolver,'resolve',nope)
+    import dns.resolver as dnspython_resolver
+    def nope(*a,**k): raise dnspython_resolver.NoAnswer
+    monkeypatch.setattr(dnspython_resolver.Resolver,'resolve',nope)
     result=dns.query('example.com','A'); assert result['error'] and result['answers']==[]
