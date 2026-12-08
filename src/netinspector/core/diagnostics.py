@@ -1,6 +1,3 @@
-Failed to create stream fd: Operation not permitted
-Failed to create stream fd: Operation not permitted
-Failed to create stream fd: Operation not permitted
 from netinspector.core.network import summary
 from netinspector.core.connectivity import ping
 from netinspector.core.dns import query

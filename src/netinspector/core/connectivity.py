@@ -1,6 +1,3 @@
-Failed to create stream fd: Operation not permitted
-Failed to create stream fd: Operation not permitted
-Failed to create stream fd: Operation not permitted
 """Bounded ICMP connectivity checks using the platform ping executable."""
 import platform, re, statistics, subprocess, time
 from netinspector.utils.validators import validate_dns_name
