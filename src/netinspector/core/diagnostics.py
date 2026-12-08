@@ -10,13 +10,13 @@ def run_diagnostics():
     if active and not gateway: findings.append(_item("high","No se detecta una puerta de enlace","Puede faltar una ruta predeterminada.","Comprueba la configuración de red del sistema."))
     connectivity=ping("1.1.1.1",3,1.5)
     if connectivity["error"] and connectivity["loss_percent"] is None:
-        findings.append(_item("info","La prueba ICMP no pudo ejecutarse",connectivity["error"],"Revisa los permisos del sistema o usa otra comprobación de conectividad."))
-    elif not connectivity["success"]: findings.append(_item("high","No hubo respuesta de conectividad IP","El destino puede filtrar ICMP o existir un problema de ruta.","Prueba otro destino y revisa la conectividad local."))
+        findings.append(_item("info","La prueba ICMP no pudo ejecutarse",connectivity["error"],"Revisa los permisos del sistema o utiliza otra comprobación de conectividad."))
+    elif not connectivity["success"]: findings.append(_item("high","Sin respuesta de conectividad IP","El destino puede filtrar ICMP o puede haber un problema de ruta.","Prueba otro destino y revisa la conectividad local."))
     elif connectivity["loss_percent"]: findings.append(_item("medium","Se observó pérdida de paquetes","El resultado puede depender del destino o del filtrado ICMP.","Repite la prueba y compara con otro destino."))
-    elif connectivity["avg_ms"] and connectivity["avg_ms"] > 150: findings.append(_item("medium","Latencia elevada","La ruta o el destino pueden estar bajo carga.","Repite la prueba en otra red o momento."))
+    elif connectivity["avg_ms"] and connectivity["avg_ms"] > 150: findings.append(_item("medium","Latencia elevada","La ruta o el destino pueden estar bajo carga.","Repite la prueba en otra red o en otro momento."))
     dns=query("example.com","A",3)
-    if dns["error"]: findings.append(_item("medium","No se pudo resolver DNS","El resolvedor no respondió o la consulta fue rechazada.","Revisa los servidores DNS configurados."))
-    if not findings: findings.append(_item("ok","No se detectaron problemas en las comprobaciones","Las comprobaciones básicas respondieron; esto no garantiza que todas las aplicaciones tengan conectividad.","No se requiere acción inmediata."))
+    if dns["error"]: findings.append(_item("medium","No se pudo resolver DNS","El servidor DNS no respondió o rechazó la consulta.","Revisa los servidores DNS configurados."))
+    if not findings: findings.append(_item("ok","No se detectaron problemas en estas pruebas","Las comprobaciones básicas respondieron. Esto no garantiza la conectividad de todas las aplicaciones.","No hace falta actuar por ahora."))
     return {"network":report,"connectivity":connectivity,"dns":dns,"findings":findings}
 
 def _item(severity,title,explanation,recommendation): return {"severity":severity,"title":title,"explanation":explanation,"recommendation":recommendation}
